@@ -113,13 +113,14 @@ export default function Header() {
     setIsMenuOpen(false);
   }
 
-  // 헤더 검색은 "제출(Enter/돋보기) 시 매물 목록에서 검색". 타이핑 중에는 아무 페이지도
-  // 이동하지 않고, 제출하면 /auctions?q=로 넘겨 그 페이지의 검색으로 이어받는다.
+  // 헤더 검색은 "제출(Enter/돋보기) 시 통합 검색 화면으로". 타이핑 중에는 아무 페이지도
+  // 이동하지 않고, 제출하면 /search?q=로 넘긴다(#882). 예전에는 /auctions?q=로 보내서
+  // 제안판매만 검색됐다 — 모바일 돋보기(/search)와 같은 검색어인데 결과가 달랐다.
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     setIsMenuOpen(false);
     const q = searchInput.trim();
-    router.push(q ? `/auctions?q=${encodeURIComponent(q)}` : "/auctions");
+    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
   }
 
   return (

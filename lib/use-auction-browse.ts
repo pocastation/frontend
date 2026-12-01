@@ -114,6 +114,10 @@ export function useAuctionBrowse({
 
     두 이펙트가 같은 `fetchFirstPage`를 본다. 정렬을 바꾸면 검색어 쪽 이펙트도 함께 다시
     도는데, 그쪽은 `query`가 그대로면 아무것도 하지 않는다(아래 `lastQueryRef`).
+
+    판매 유형(`saleType`)도 정렬과 같은 이산 이벤트라 이쪽에 둔다(#882). 검색 화면의 유형 탭이
+    바꾸는데, 예전에는 이 목록에 없어서 탭만 켜지고 목록은 그대로였다 — 검색어 쪽 이펙트는
+    `query`가 같다며 빠져나갔고, 그 뒤 「더보기」만 새 유형으로 불러와 결과가 섞였다.
   */
   useEffect(() => {
     if (isFirstRun.current) {
@@ -123,7 +127,7 @@ export function useAuctionBrowse({
     }
     void fetchFirstPage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sort]);
+  }, [sort, saleType]);
 
   useEffect(() => {
     if (isFirstRun.current) return;

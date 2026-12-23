@@ -8,7 +8,7 @@ import SellerListingActions from "@/components/SellerListingActions";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useAuctionBidding } from "@/lib/auction-bidding-context";
-import { PAYMENT_WINDOW_TEXT, sellerPayout } from "@/lib/fees";
+import { PAYMENT_WINDOW_TEXT, sellerFeePercent, sellerPayout } from "@/lib/fees";
 import { formatKRW, formatRelativeTime } from "@/lib/format";
 import { useToast } from "@/lib/toast-context";
 import { FOCUS_RING } from "@/lib/ui";
@@ -108,7 +108,7 @@ function OfferConfirmation({
           </p>
           <p className="mt-2 text-label text-text-2">
             정산 예상 <b className="font-bold tabular-nums text-text-1">{formatKRW(sellerPayout(offer.amount))}</b>
-            {" · 수수료 3.5% 공제"}
+            {` · 수수료 ${sellerFeePercent(offer.amount)}% 공제`}
           </p>
           <div className="mt-3 border-t border-border pt-3">
             <p className="text-body-s font-bold text-text-1">{offer.bidderNicknameMasked}</p>

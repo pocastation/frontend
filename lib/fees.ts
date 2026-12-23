@@ -49,20 +49,27 @@ export function buyerFee(hammerPrice: number): number {
   return Math.round(hammerPrice * buyerFeeRate(hammerPrice));
 }
 
-/** 예상 결제 총액 = 거래가 + 구매자 수수료. 배송비는 판매자 부담이라 별도 청구하지 않는다. */
 /**
- * 판매자 수수료율 — §12.2 확정값. 구간별인 구매자 수수료와 달리 **전 구간 3.5%**다.
+ * 판매자 수수료율(0.1% 단위 정수, 35 = 3.5%). 경계는 구매자율과 같다(§12.2 확정, 운영정책 제18조).
  *
- * 🔴 백엔드 `FeePolicy`와 같은 값을 프론트가 들고 있다. 이중화지만, 판매자가 <b>되돌릴 수 없는
- * 선택을 누르기 직전</b>에 실수령액을 보여주려면 수락 전에 계산할 수 있어야 한다 — 수락 응답의
- * `payoutAmount`는 이미 계약이 성립한 뒤에 온다. 값이 갈리면 화면이 거짓말을 하므로
- * **FeePolicy가 바뀌면 여기도 함께 바꿀 것.**
+ * 백엔드 `FeePolicy`와 같은 값을 프론트가 들고 있다. 이중화지만, 판매자가 되돌릴 수 없는 선택을
+ * 누르기 직전에 실수령액을 보여주려면 수락 전에 계산할 수 있어야 한다. 수락 응답의 `payoutAmount`는
+ * 이미 계약이 성립한 뒤에 온다. **FeePolicy가 바뀌면 여기도 함께 바꿀 것.**
  */
-const SELLER_FEE_RATE = 0.035;
+function sellerFeePerMille(hammerPrice: number): number {
+  if (hammerPrice <= 30000) return 35;
+  if (hammerPrice <= 100000) return 30;
+  return 25;
+}
 
-/** 판매자가 실제로 받는 금액(수수료 공제 후). 원 단위 절사는 백엔드와 같게 내림으로 맞춘다. */
+/** 화면에 적는 판매자 수수료율(%). 문구에 숫자를 직접 쓰지 않고 이 값을 쓴다. */
+export function sellerFeePercent(hammerPrice: number): number {
+  return sellerFeePerMille(hammerPrice) / 10;
+}
+
+/** 판매자가 실제로 받는 금액(수수료 공제 후). 백엔드와 같은 정수 연산으로 원 단위 반올림한다. */
 export function sellerPayout(hammerPrice: number): number {
-  return hammerPrice - Math.floor(hammerPrice * SELLER_FEE_RATE);
+  return hammerPrice - Math.floor((hammerPrice * sellerFeePerMille(hammerPrice) + 500) / 1000);
 }
 
 /**
@@ -78,6 +85,7 @@ export function sellerPayout(hammerPrice: number): number {
  */
 export const PAYMENT_WINDOW_TEXT = "48시간";
 
+/** 예상 결제 총액 = 거래가 + 구매자 수수료. 배송비는 판매자 부담이라 별도 청구하지 않는다. */
 export function estimatedTotal(hammerPrice: number): number {
   return hammerPrice + buyerFee(hammerPrice);
 }

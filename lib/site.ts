@@ -11,10 +11,21 @@ export const SITE_URL =
 // 상용 지면인지. `NEXT_PUBLIC_SITE_URL`이 상용 도메인일 때만 참이다.
 //
 // 배포 게이트를 세우면서 `staging.pocastation.com`이 `develop`을 미리 보여주는 자리가 됐다.
-// 그 지면은 **상용과 같은 내용을 서빙하고 실 DB를 본다** — 그래서 두 가지를 갈라야 한다.
+// 그 지면은 상용과 똑같이 생겼다 — 그래서 두 가지를 갈라야 한다.
 // ① 크롤러에게 통째로 닫는다(중복 콘텐츠 + 검색으로 프리프로덕션에 유입되는 것을 막는다)
-// ② 화면 맨 위에 여기가 어디인지 띄운다(거기서 만든 제안·주문은 진짜다)
+// ② 화면 맨 위에 여기가 어디인지, 어떤 데이터를 쓰는지 띄운다(PreProductionBar)
 export const IS_PRODUCTION_SITE = SITE_URL === "https://pocastation.com";
+
+// 이 빌드가 상용 백엔드를 부르는지. 지면(SITE_URL)과 따로 본다 — 둘은 따로 움직인다.
+//
+// `staging.pocastation.com`은 검증용 백엔드(`staging-api.pocastation.com`, 별도 DB)를 부르지만,
+// 그 밖의 Vercel 미리보기(`release/*`, PR)는 상용 API 주소로 빌드된다. 로컬은 주소가 비어 있거나
+// 로컬 백엔드다. `api-staging.`은 이름과 달리 상용 백엔드의 다른 이름이라 함께 센다.
+const PRODUCTION_API_ORIGINS = ["https://api.pocastation.com", "https://api-staging.pocastation.com"];
+
+export const USES_PRODUCTION_API = PRODUCTION_API_ORIGINS.includes(
+  envValue(process.env.NEXT_PUBLIC_API_URL).replace(/\/+$/, ""),
+);
 
 /**
  * 브랜드 확정 카피(디자인 시스템 CONTENT FUNDAMENTALS). **임의로 고쳐 쓰지 않는다.**
